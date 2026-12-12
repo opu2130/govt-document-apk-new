@@ -1,0 +1,379 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Ownership helpers supporting canonical ownerUid and backward-compatible legacy userId records
+    function isExistingOwner() {
+      return (
+        ('ownerUid' in existing() && existing().ownerUid == request.auth.uid) ||
+        ('userId' in existing() && existing().userId == request.auth.uid)
+      );
+    }
+
+    function preservesOwnership() {
+      return (
+        ('ownerUid' in existing() && incoming().ownerUid == existing().ownerUid) ||
+        (!('ownerUid' in existing()) && 'userId' in existing() && existing().userId == request.auth.uid && incoming().ownerUid == request.auth.uid)
+      );
+    }
+
+    // Validation Blueprint: GovernmentDocument
+    function isValidGovernmentDocument(data) {
+      return data.keys().hasAll([
+        'id', 'ownerUid', 'title', 'category', 'documentTypeId', 'documentTypeName',
+        'status', 'memoNumber', 'dateBn', 'dateEn', 'subject', 'reference',
+        'contentPayload', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerUid', 'userId', 'title', 'category', 'documentTypeId', 'documentTypeName',
+        'status', 'memoNumber', 'dateBn', 'dateEn', 'subject', 'reference',
+        'contentPayload', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      (!('userId' in data) || (isValidId(data.userId) && data.userId == request.auth.uid)) &&
+      data.title is string && data.title.size() <= 300 &&
+      data.category is string && data.category.size() <= 100 &&
+      data.documentTypeId is string && data.documentTypeId.size() <= 100 &&
+      data.documentTypeName is string && data.documentTypeName.size() <= 150 &&
+      data.status is string && (data.status == 'draft' || data.status == 'final') &&
+      data.memoNumber is string && data.memoNumber.size() <= 150 &&
+      data.dateBn is string && data.dateBn.size() <= 100 &&
+      data.dateEn is string && data.dateEn.size() <= 100 &&
+      data.subject is string && data.subject.size() <= 500 &&
+      data.reference is string && data.reference.size() <= 500 &&
+      data.contentPayload is string && data.contentPayload.size() <= 150000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: OfficeHeader
+    function isValidOfficeHeader(data) {
+      return data.keys().hasAll([
+        'id', 'ownerUid', 'profileName', 'countryName', 'ministry', 'division',
+        'directorate', 'department', 'officeName', 'officeAddress', 'phone',
+        'email', 'website', 'memoPrefix', 'isDefault', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerUid', 'userId', 'profileName', 'countryName', 'ministry', 'division',
+        'directorate', 'department', 'officeName', 'officeAddress', 'phone',
+        'email', 'website', 'memoPrefix', 'isDefault', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      (!('userId' in data) || (isValidId(data.userId) && data.userId == request.auth.uid)) &&
+      data.profileName is string && data.profileName.size() <= 150 &&
+      data.countryName is string && data.countryName.size() <= 150 &&
+      data.ministry is string && data.ministry.size() <= 200 &&
+      data.division is string && data.division.size() <= 200 &&
+      data.directorate is string && data.directorate.size() <= 200 &&
+      data.department is string && data.department.size() <= 200 &&
+      data.officeName is string && data.officeName.size() <= 250 &&
+      data.officeAddress is string && data.officeAddress.size() <= 1500 &&
+      data.phone is string && data.phone.size() <= 100 &&
+      data.email is string && data.email.size() <= 150 &&
+      data.website is string && data.website.size() <= 150 &&
+      data.memoPrefix is string && data.memoPrefix.size() <= 150 &&
+      data.isDefault is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SignatureProfile
+    function isValidSignatureProfile(data) {
+      return data.keys().hasAll([
+        'id', 'ownerUid', 'name', 'designation', 'office', 'phone', 'email',
+        'isDefault', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerUid', 'userId', 'name', 'designation', 'office', 'phone', 'email',
+        'isDefault', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      (!('userId' in data) || (isValidId(data.userId) && data.userId == request.auth.uid)) &&
+      data.name is string && data.name.size() <= 150 &&
+      data.designation is string && data.designation.size() <= 200 &&
+      data.office is string && data.office.size() <= 250 &&
+      data.phone is string && data.phone.size() <= 100 &&
+      data.email is string && data.email.size() <= 150 &&
+      data.isDefault is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: CustomTemplate
+    function isValidCustomTemplate(data) {
+      return data.keys().hasAll([
+        'id', 'ownerUid', 'nameBn', 'nameEn', 'category', 'description',
+        'layoutStyle', 'sampleSubject', 'sampleBody', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerUid', 'userId', 'nameBn', 'nameEn', 'category', 'description',
+        'layoutStyle', 'sampleSubject', 'sampleBody', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      (!('userId' in data) || (isValidId(data.userId) && data.userId == request.auth.uid)) &&
+      data.nameBn is string && data.nameBn.size() <= 200 &&
+      data.nameEn is string && data.nameEn.size() <= 200 &&
+      data.category is string && data.category.size() <= 100 &&
+      data.description is string && data.description.size() <= 500 &&
+      data.layoutStyle is string && data.layoutStyle.size() <= 50 && (
+        data.layoutStyle == 'official_letter' ||
+        data.layoutStyle == 'office_order' ||
+        data.layoutStyle == 'notification' ||
+        data.layoutStyle == 'circular' ||
+        data.layoutStyle == 'do_letter' ||
+        data.layoutStyle == 'meeting_notice' ||
+        data.layoutStyle == 'meeting_minutes' ||
+        data.layoutStyle == 'certificate'
+      ) &&
+      data.sampleSubject is string && data.sampleSubject.size() <= 400 &&
+      data.sampleBody is string && data.sampleBody.size() <= 10000 &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: KnowledgeRule
+    function isValidKnowledgeRule(data) {
+      return data.keys().hasAll([
+        'id', 'ownerUid', 'instructionNumber', 'title', 'category', 'sourceTitle',
+        'version', 'effectiveDate', 'content', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerUid', 'userId', 'instructionNumber', 'title', 'category', 'sourceTitle',
+        'version', 'effectiveDate', 'content', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      (!('userId' in data) || (isValidId(data.userId) && data.userId == request.auth.uid)) &&
+      data.instructionNumber is string && data.instructionNumber.size() <= 100 &&
+      data.title is string && data.title.size() <= 300 &&
+      data.category is string && data.category.size() <= 150 &&
+      data.sourceTitle is string && data.sourceTitle.size() <= 250 &&
+      data.version is string && data.version.size() <= 100 &&
+      data.effectiveDate is string && data.effectiveDate.size() <= 100 &&
+      data.content is string && data.content.size() <= 25000 &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Collection: /documents/{docId}
+    match /documents/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && (resource == null || isExistingOwner());
+      allow list: if isSignedIn() && isExistingOwner();
+      allow create: if isVerifiedUser() &&
+        isValidId(docId) &&
+        incoming().id == docId &&
+        isValidGovernmentDocument(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(docId) &&
+        isValidGovernmentDocument(incoming()) &&
+        isExistingOwner() &&
+        preservesOwnership() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Standard owner update
+          (
+            'ownerUid' in existing() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'documentTypeId', 'documentTypeName',
+              'status', 'memoNumber', 'dateBn', 'dateEn', 'subject', 'reference',
+              'contentPayload', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Owner legacy userId -> ownerUid migration update
+          (
+            !('ownerUid' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerUid', 'title', 'category', 'documentTypeId', 'documentTypeName',
+              'status', 'memoNumber', 'dateBn', 'dateEn', 'subject', 'reference',
+              'contentPayload', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(docId) && isExistingOwner();
+    }
+
+    // Collection: /headers/{headerId}
+    match /headers/{headerId} {
+      allow get: if isSignedIn() && isValidId(headerId) && (resource == null || isExistingOwner());
+      allow list: if isSignedIn() && isExistingOwner();
+      allow create: if isVerifiedUser() &&
+        isValidId(headerId) &&
+        incoming().id == headerId &&
+        isValidOfficeHeader(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(headerId) &&
+        isValidOfficeHeader(incoming()) &&
+        isExistingOwner() &&
+        preservesOwnership() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            'ownerUid' in existing() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'profileName', 'countryName', 'ministry', 'division', 'directorate',
+              'department', 'officeName', 'officeAddress', 'phone', 'email',
+              'website', 'memoPrefix', 'isDefault', 'updatedAt'
+            ])
+          ) ||
+          (
+            !('ownerUid' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerUid', 'profileName', 'countryName', 'ministry', 'division', 'directorate',
+              'department', 'officeName', 'officeAddress', 'phone', 'email',
+              'website', 'memoPrefix', 'isDefault', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(headerId) && isExistingOwner();
+    }
+
+    // Collection: /signatures/{sigId}
+    match /signatures/{sigId} {
+      allow get: if isSignedIn() && isValidId(sigId) && (resource == null || isExistingOwner());
+      allow list: if isSignedIn() && isExistingOwner();
+      allow create: if isVerifiedUser() &&
+        isValidId(sigId) &&
+        incoming().id == sigId &&
+        isValidSignatureProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(sigId) &&
+        isValidSignatureProfile(incoming()) &&
+        isExistingOwner() &&
+        preservesOwnership() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            'ownerUid' in existing() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'designation', 'office', 'phone', 'email', 'isDefault', 'updatedAt'
+            ])
+          ) ||
+          (
+            !('ownerUid' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerUid', 'name', 'designation', 'office', 'phone', 'email', 'isDefault', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(sigId) && isExistingOwner();
+    }
+
+    // Collection: /templates/{templateId}
+    match /templates/{templateId} {
+      allow get: if isSignedIn() && isValidId(templateId) && (resource == null || isExistingOwner());
+      allow list: if isSignedIn() && isExistingOwner();
+      allow create: if isVerifiedUser() &&
+        isValidId(templateId) &&
+        incoming().id == templateId &&
+        isValidCustomTemplate(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(templateId) &&
+        isValidCustomTemplate(incoming()) &&
+        isExistingOwner() &&
+        preservesOwnership() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            'ownerUid' in existing() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nameBn', 'nameEn', 'category', 'description', 'layoutStyle',
+              'sampleSubject', 'sampleBody', 'isActive', 'updatedAt'
+            ])
+          ) ||
+          (
+            !('ownerUid' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerUid', 'nameBn', 'nameEn', 'category', 'description', 'layoutStyle',
+              'sampleSubject', 'sampleBody', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(templateId) && isExistingOwner();
+    }
+
+    // Collection: /knowledge_rules/{ruleId}
+    match /knowledge_rules/{ruleId} {
+      allow get: if isSignedIn() && isValidId(ruleId) && (resource == null || isExistingOwner());
+      allow list: if isSignedIn() && isExistingOwner();
+      allow create: if isVerifiedUser() &&
+        isValidId(ruleId) &&
+        incoming().id == ruleId &&
+        isValidKnowledgeRule(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(ruleId) &&
+        isValidKnowledgeRule(incoming()) &&
+        isExistingOwner() &&
+        preservesOwnership() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            'ownerUid' in existing() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'instructionNumber', 'title', 'category', 'sourceTitle',
+              'version', 'effectiveDate', 'content', 'isActive', 'updatedAt'
+            ])
+          ) ||
+          (
+            !('ownerUid' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerUid', 'instructionNumber', 'title', 'category', 'sourceTitle',
+              'version', 'effectiveDate', 'content', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(ruleId) && isExistingOwner();
+    }
+  }
+}

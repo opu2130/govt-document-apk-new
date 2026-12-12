@@ -1,0 +1,408 @@
+{
+  "entities": {
+    "GovernmentDocument": {
+      "title": "GovernmentDocument",
+      "description": "An official Bangladesh government correspondence or administrative document.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "documentTypeId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "documentTypeName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "final"]
+        },
+        "memoNumber": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "dateBn": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "dateEn": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "contentPayload": {
+          "type": "string",
+          "maxLength": 150000,
+          "description": "Structured document payload containing header, recipients, body paragraphs, closing, signature, distribution, attachments, and warnings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "title",
+        "category",
+        "documentTypeId",
+        "documentTypeName",
+        "status",
+        "memoNumber",
+        "dateBn",
+        "dateEn",
+        "subject",
+        "reference",
+        "contentPayload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OfficeHeader": {
+      "title": "OfficeHeader",
+      "description": "A saved government office header profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profileName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "countryName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "ministry": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "division": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "directorate": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "officeName": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "officeAddress": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "memoPrefix": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "profileName",
+        "countryName",
+        "ministry",
+        "division",
+        "directorate",
+        "department",
+        "officeName",
+        "officeAddress",
+        "phone",
+        "email",
+        "website",
+        "memoPrefix",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SignatureProfile": {
+      "title": "SignatureProfile",
+      "description": "A saved officer signature profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "designation": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "office": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "name",
+        "designation",
+        "office",
+        "phone",
+        "email",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomTemplate": {
+      "title": "CustomTemplate",
+      "description": "A user or administrator created document template.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nameBn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "layoutStyle": {
+          "type": "string",
+          "enum": ["official_letter", "office_order", "notification", "circular", "do_letter", "meeting_notice", "meeting_minutes", "certificate"]
+        },
+        "sampleSubject": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "sampleBody": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "nameBn",
+        "nameEn",
+        "category",
+        "description",
+        "layoutStyle",
+        "sampleSubject",
+        "sampleBody",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeRule": {
+      "title": "KnowledgeRule",
+      "description": "A Secretariat Instruction rule or reference document.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "instructionNumber": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "sourceTitle": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "effectiveDate": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "instructionNumber",
+        "title",
+        "category",
+        "sourceTitle",
+        "version",
+        "effectiveDate",
+        "content",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/documents/{docId}": {
+      "schema": "GovernmentDocument",
+      "description": "User-owned government official documents and drafts."
+    },
+    "/headers/{headerId}": {
+      "schema": "OfficeHeader",
+      "description": "User-saved government office header profiles."
+    },
+    "/signatures/{sigId}": {
+      "schema": "SignatureProfile",
+      "description": "User-saved official signature profiles."
+    },
+    "/templates/{templateId}": {
+      "schema": "CustomTemplate",
+      "description": "User or administrator created document templates."
+    },
+    "/knowledge_rules/{ruleId}": {
+      "schema": "KnowledgeRule",
+      "description": "Secretariat instructions and reference rules managed by authorized users/admins."
+    }
+  }
+}

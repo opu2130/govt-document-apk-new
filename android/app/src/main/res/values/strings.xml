@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Govt Document Assistant</string>
+    <string name="title_activity_main">Govt Document Assistant</string>
+    <string name="package_name">com.govt.docassistant</string>
+    <string name="custom_url_scheme">com.govt.docassistant</string>
+</resources>

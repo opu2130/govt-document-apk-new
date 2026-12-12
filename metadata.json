@@ -1,0 +1,6 @@
+{
+  "name": "সরকারি পত্র সহায়ক (Government Document Assistant)",
+  "description": "বাংলাদেশ সচিবালয় নির্দেশমালা অনুযায়ী সব ধরনের সরকারি পত্র, অফিস আদেশ, প্রজ্ঞাপন ও দাপ্তরিক নথি তৈরির এআই সহায়ক।",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
